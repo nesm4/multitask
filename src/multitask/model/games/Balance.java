@@ -37,7 +37,7 @@ public final class Balance implements Game {
   /** Coefficient de réduction de la vitesse appliqué à chaque mise à jour. */
   private static final double FRICTION = 0.98;
   /** Inclinaison de la planche au début de la partie, en degrés. */
-  private static final double INITIAL_TILT_DEGREES = 2.0;
+  private static final double INITIAL_TILT_DEGREES = 0.5;
 
   /** Position longitudinale de la bille sur la piste, centrée en zéro. */
   private double position;

@@ -18,6 +18,7 @@ import multitask.model.games.Avoid;
 import multitask.model.games.Balance;
 import multitask.model.games.Circle;
 import multitask.model.games.Touch;
+import multitask.model.games.Fly;
 import multitask.view.GeneralView;
 import multitask.view.ViewTitle;
 import multitask.view.Viewers;
@@ -26,6 +27,7 @@ import multitask.view.games.BalanceView;
 import multitask.view.games.CircleView;
 import multitask.view.games.TouchView;
 import multitask.view.games.GameView;
+import multitask.view.games.FlyView;
 
 public class TitleScreen {
 
@@ -146,6 +148,7 @@ public class TitleScreen {
 		addGame(model, viewers, new Avoid(), 10, AvoidView::new);
 		addGame(model, viewers, new Circle(), 20, CircleView::new);
 		addGame(model, viewers, new Touch(), 30, TouchView::new);
+		addGame(model, viewers, new Fly(), 30, FlyView::new);
 
 		var view = new GeneralView(context, viewers);
 		return new Controller(model, view, context);
