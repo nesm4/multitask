@@ -95,7 +95,7 @@ public final class Controller {
    * {@link #TARGET_DT}.
    * </p>
    */
-	public boolean run() {
+	public void run() {
 		initButtonsLists();
 		restartGame();
 		var lastTime = System.nanoTime();
@@ -114,7 +114,7 @@ public final class Controller {
 				}
 			}
 			if (quit) { // || (input.isKeyJustPressed(Key.ESCAPE) && running == false)
-				return false;
+				return;
 			}
 			checkButtonPressed();
 			running = model.update(dt, input);
