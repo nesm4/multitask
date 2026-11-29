@@ -51,22 +51,35 @@ public final class Controller {
 	private final Input input;
 	/** Contexte graphique utilisé pour récupérer les événements clavier. */
 	private final ApplicationContext context;
-	/** Indique si la boucle principale doit continuer. */
+	/** Indique si on a perdu */
 	private boolean running;
+	/** Indique que l'on veut couper la boucle de jeu */
 	private boolean quit;
+	/** Indique si on est dans le menu principale ou en jeu */
 	private boolean launched;
-
-	private final List<List<Button>> buttonsLists; // 0 title_screen 1 in game buttons 2 pause buttons
+	/**
+	 * Listes des differentes listes de boutons:<br>
+	 * 0 : TitleScreenButtons<br>
+	 * 1 : InGameButtons<br>
+	 * 2 : PauseButtons
+	 */
+	private final List<List<Button>> buttonsLists;
+	/***
+	 * Numéro de la liste de boutons utilisé actuellement.<br>
+	 * 0 : TitleScreenButtons<br>
+	 * 1 : InGameButtons<br>
+	 * 2 : PauseButtons
+	 */
 	private int currentButtons;
+	/** Largeur de la fenetre **/
 	private final int width;
+	/** Hauteur de la fenetre **/
 	private final int height;
 
 	/**
 	 * Crée un contrôleur associé au modèle, à la vue et au contexte graphique
 	 * fournis.
 	 *
-	 * @param model   modèle à faire évoluer
-	 * @param view    vue à redessiner à chaque image
 	 * @param context contexte dans lequel les événements clavier sont récupérés
 	 */
 	public Controller(ApplicationContext context) {
@@ -128,12 +141,6 @@ public final class Controller {
 		}
 	}
 
-	/**
-	 * Vide la file des événements disponibles et transmet les événements clavier à
-	 * leur traitement. Les événements d'autres types sont consommés sans action
-	 * particulière.
-	 */
-
 	private void initButtonsLists() {
 		List<Button> TitleScreenButtons = new ArrayList<>();
 		List<Button> InGameButtons = new ArrayList<>();
@@ -143,19 +150,24 @@ public final class Controller {
 					launched = true;
 					model.launch();
 					changeButtonsList(1);
-				}, false));
-		TitleScreenButtons.add(new Button("Quitter", Color.RED,
-				Outils.CenterRect(width / 2, height / 2 + 200, 400, 300), _ -> quit = true, false));
-		InGameButtons.add(new Button("QUIT", Color.GRAY, Outils.CenterRect(25, 25, 40, 40), _ -> quit = true, false));
+				}));
+		TitleScreenButtons.add(
+				new Button("Quitter", Color.RED, Outils.CenterRect(width / 2, height / 2 + 200, 400, 300), _ -> quit = true));
+		InGameButtons.add(new Button("QUIT", Color.GRAY, Outils.CenterRect(25, 25, 40, 40), _ -> quit = true));
 		PauseButtons.add(new Button("Reprendre", Color.GREEN, Outils.CenterRect(width / 2, height / 2 - 200, 400, 300),
-				_ -> model.togglePause(), true));
-		PauseButtons.add(new Button("Quitter", Color.RED, Outils.CenterRect(width / 2, height / 2 + 200, 400, 300),
-				_ -> quit = true, true));
+				_ -> model.togglePause()));
+		PauseButtons.add(
+				new Button("Quitter", Color.RED, Outils.CenterRect(width / 2, height / 2 + 200, 400, 300), _ -> quit = true));
 		buttonsLists.add(TitleScreenButtons);
 		buttonsLists.add(InGameButtons);
 		buttonsLists.add(PauseButtons);
 	}
 
+	/**
+	 * Vide la file des événements disponibles et transmet les événements clavier à
+	 * leur traitement. Les événements d'autres types sont consommés sans action
+	 * particulière.
+	 */
 	private void pollInput() {
 		for (var b = true; b;) {
 			b = switch (context.pollEvent()) {
@@ -173,24 +185,42 @@ public final class Controller {
 		}
 	}
 
+	/**
+	 * Bascule la liste de boutons utilisé vers la liste index
+	 * 
+	 * @param index index de la liste vers laquel on bascule: <br>
+	 *              0 : TitleScreenButtons<br>
+	 *              1 : InGameButtons<br>
+	 *              2 : PauseButtons
+	 */
 	private void changeButtonsList(int index) {
-		currentButtons = index;
-		model.replaceButtons(buttonsLists.get(index));
+		if (index >= 0 && index < buttonsLists.size()) {
+			currentButtons = index;
+			model.replaceButtons(buttonsLists.get(index));
+		}
 	}
-
+	
+	/**
+	 * Verifie si un bouton de la liste de bouton utilisé actuellement est appuyé
+	 */
 	private void checkButtonPressed() {
 		if (input.isPointerJustPressed()) {
 			var location = input.PointerLocation();
 			int x = location.x();
 			int y = location.y();
 			for (var button : buttonsLists.get(currentButtons)) {
-				if (button.rect().contains(x, y) && (!button.hidden() || model.isPaused())) {
+				if (button.rect().contains(x, y)) {
 					button.fonction().accept(null);
 				}
 			}
 		}
 	}
-
+	
+	/**
+	 * Relance le jeu de zéro en créant un nouveau model et viewers et en réinitialisant 
+	 * les variables pour arriver sur le menu principal
+	 */
+	
 	private void restartGame() {
 		this.model = new Model(null);
 		var viewers = new Viewers();
@@ -209,7 +239,16 @@ public final class Controller {
 		changeButtonsList(0); // TitleScreenButtons
 
 	}
-
+	
+	/**
+	 * Ajoute un game à un model et sa view a un viewvers
+	 * 
+	 * @param model model auquel sera ajouté le game
+	 * @param viewers viewers auquel sera ajouté la view du game
+	 * @param game qui sera ajouté au model
+	 * @param time nombre de secondre apres lequel le jeu sera activé
+	 * @param factory fonction d'initialisation de la view du jeu associé
+	 */
 	private static <G extends Game> void addGame(Model model, Viewers viewers, G game, int time,
 			Function<G, GameView> factory) {
 		model.addGame(game, time);
@@ -229,6 +268,11 @@ public final class Controller {
 		}
 	}
 
+	/**
+	 * Convertit un événement Pointeur en mise à jour de l'état du Pointeur.
+	 *
+	 * @param event événement Pointeur à interpréter
+	 */
 	private void handlePointer(PointerEvent event) {
 		switch (event.action()) {
 		case POINTER_DOWN -> {
@@ -258,7 +302,6 @@ public final class Controller {
 			try {
 				Thread.sleep(sleepTime);
 			} catch (InterruptedException e) {
-				running = false;
 			}
 		}
 	}

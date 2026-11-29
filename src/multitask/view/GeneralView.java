@@ -139,21 +139,20 @@ public final class GeneralView implements View {
   
 	private void drawButtons(Graphics2D graphics, Model model) {
 		for (var button : model.buttons()) {
-			if (model.isPaused() || !button.hidden()) {
-				graphics.setColor(button.color());
-				graphics.fillRoundRect(button.rect().x, button.rect().y, button.rect().width, button.rect().height, 100, 100);
+			graphics.setColor(button.color());
+			graphics.fillRoundRect(button.rect().x, button.rect().y, button.rect().width, button.rect().height, 100, 100);
 
-				graphics.setColor(new Color(0, 0, 0));
-				graphics.setStroke(new BasicStroke(3));
-				graphics.drawRoundRect(button.rect().x, button.rect().y, button.rect().width, button.rect().height, 100, 100);
+			graphics.setColor(new Color(0, 0, 0));
+			graphics.setStroke(new BasicStroke(3));
+			graphics.drawRoundRect(button.rect().x, button.rect().y, button.rect().width, button.rect().height, 100, 100);
 
-				var milieuButtonX = button.rect().x + button.rect().width / 2;
-				var milieuButtonY = button.rect().y + button.rect().height / 2;
-				Outils.centerText(graphics, button.title(), milieuButtonX, milieuButtonY, 20);
-			}
+			var milieuButtonX = button.rect().x + button.rect().width / 2;
+			var milieuButtonY = button.rect().y + button.rect().height / 2;
+			Outils.centerText(graphics, button.title(), milieuButtonX, milieuButtonY, 20);
+
 		}
-  }
-	
+	}
+
 	private void drawLoseScreen(Graphics2D graphics, Model model) {
 		graphics.setColor(Color.RED);
     centerText(graphics, "Votre temps à été de " + model.time() + " s", new Rectangle(width/2, height/2 - 50, 0, 0), 40);

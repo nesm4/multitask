@@ -44,9 +44,9 @@ public final class Circle implements Game {
   public record Missile(double x, int angle) {
 
     /**
-     * Crée un missile déplacé horizontalement, en conservant sa rangée.
+     * Crée un missile déplacé, en conservant son angle.
      *
-     * @param dx déplacement horizontal à ajouter à la position courante
+     * @param dx déplacement à ajouter à la position courante
      * @return nouvelle valeur immuable représentant le missile déplacé
      */
     private Missile move(double dx) {
