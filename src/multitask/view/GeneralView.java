@@ -87,10 +87,6 @@ public final class GeneralView implements View {
    * @param model    modèle contenant l'état à dessiner
    */
   private void drawGames(Graphics2D graphics, Model model) {
-  	graphics.setColor(BACKGROUND);
-    graphics.fillRect(0, 0, width, height);
-    drawScore(graphics, model);
-
     var slots = model.slots().stream().filter(s -> s.active()).sorted(Comparator.comparing(Slot::activationTime)).toList();
     var n = slots.size();
     if (n > 0) {
@@ -122,14 +118,23 @@ public final class GeneralView implements View {
   
   
   private void draw(Graphics2D graphics, Model model) {
-  	drawGames(graphics, model);
-  	if(model.isPaused() || !model.isNoGameFailed()) {
-  		blurScreen(graphics);
-  	}
-  	if(!model.isNoGameFailed()) {
-  		drawLoseScreen(graphics, model);
+  	drawBackground(graphics);
+  	if(model.isLaunched()) {
+  		drawScore(graphics, model);
+	  	drawGames(graphics, model);
+	  	if(model.isPaused() || !model.isNoGameFailed()) {
+	  		blurScreen(graphics);
+	  	}
+	  	if(!model.isNoGameFailed()) {
+	  		drawLoseScreen(graphics, model);
+	  	}
   	}
     drawButtons(graphics, model);
+  }
+  
+  private void drawBackground(Graphics2D graphics) {
+  	graphics.setColor(BACKGROUND);
+    graphics.fillRect(0, 0, width, height);
   }
   
 	private void drawButtons(Graphics2D graphics, Model model) {

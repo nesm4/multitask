@@ -2,7 +2,8 @@ package multitask;
 
 import com.github.forax.zen.Application;
 import com.github.forax.zen.ApplicationContext;
-import multitask.controller.TitleScreen;
+
+import multitask.controller.Controller;
 import multitask.view.GeneralView;
 
 /**
@@ -43,9 +44,9 @@ public final class Main {
    * @param context contexte graphique fourni par la bibliothèque Zen
    */
 	private static void game(ApplicationContext context) {
-		TitleScreen title = new TitleScreen(context);
+		Controller controller = new Controller(context);
 		try {
-			title.run();
+			controller.run();
 		} finally {
 			context.dispose();
 		}

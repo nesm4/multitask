@@ -28,6 +28,7 @@ public final class Model {
   /** Temps cumulé depuis le début du modèle, en secondes. */
   private double elapsedTime;
   
+  private boolean launched;
   private boolean pause;
   private boolean isNoGameFailed;
   
@@ -39,6 +40,7 @@ public final class Model {
 		failedSlots = new HashSet<>();
 		isNoGameFailed = true;
 		pause = false;
+		launched = false;
 		this.buttons = new ArrayList<>();
 		elapsedTime = 0;
 		super();
@@ -65,7 +67,25 @@ public final class Model {
     Objects.requireNonNull(button);
     buttons.add(button);
   }
-
+  
+  public void replaceButtons(List<Button> buttons) {
+  	this.buttons.clear();
+  	this.buttons.addAll(buttons);
+  }
+  
+  public void addAllButtons(List<Button> buttons) {
+  	this.buttons.clear();
+  	this.buttons.addAll(buttons);
+  }
+  
+  public void launch() {
+  	launched = true;
+  }
+  
+  public boolean isLaunched() {
+  	return launched;
+  }
+  
   /**
 	 * Avance le temps de la partie et met à jour tous les mini-jeux qui sont
 	 * actifs.
@@ -85,6 +105,9 @@ public final class Model {
 	 * @throws NullPointerException     si {@code input} est {@code null}
 	 */
 	public boolean update(double dt, Input input) {
+		if(!launched) {
+			return true;
+		}
 		if (pause || !isNoGameFailed) {
 			return isNoGameFailed;
 		}
