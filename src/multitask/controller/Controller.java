@@ -12,8 +12,6 @@ import com.github.forax.zen.PointerEvent;
 
 import multitask.model.Model;
 import multitask.view.View;
-import multitask.view.ViewTitle;
-import multitask.view.Fin;
 
 /**
  * Contrôleur principal : collecte les événements clavier, met à jour le modèle
@@ -33,7 +31,6 @@ public final class Controller {
   private final Model model;
   /** Vue chargée d'afficher l'état courant du modèle. */
   private final View view;
-  private final View EndView;
   /** État des touches maintenues et nouvellement pressées. */
   private final Input input;
   /** Contexte graphique utilisé pour récupérer les événements clavier. */
@@ -58,7 +55,6 @@ public final class Controller {
     this.model = model;
     this.view = view;
     this.context = context;
-    this.EndView = new Fin(context);
     this.buttons = new ArrayList<>();
     input = new Input();
     running = false;
@@ -85,9 +81,11 @@ public final class Controller {
 	public boolean run() {
 		running = true;
 		buttons.add(new Button("QUIT", Color.GRAY, Outils.CenterRect(25, 25, 40, 40), _ -> quit = true, false));
-		buttons.add(new Button("Reprendre", Color.GREEN, Outils.CenterRect(width/2, height/2 - 200, 400, 300), _ -> model.togglePause(), true));
-		buttons.add(new Button("Quitter", Color.RED, Outils.CenterRect(width/2, height/2 + 200, 400, 300), _ -> quit = true, true));
-		for(var button : buttons) {
+		buttons.add(new Button("Reprendre", Color.GREEN, Outils.CenterRect(width / 2, height / 2 - 200, 400, 300),
+				_ -> model.togglePause(), true));
+		buttons.add(new Button("Quitter", Color.RED, Outils.CenterRect(width / 2, height / 2 + 200, 400, 300),
+				_ -> quit = true, true));
+		for (var button : buttons) {
 			model.addButton(button);
 		}
 		var lastTime = System.nanoTime();
@@ -100,21 +98,20 @@ public final class Controller {
 			if (input.isKeyJustPressed(Key.ESCAPE)) {
 				model.togglePause();
 			}
-			if (quit || (input.isKeyJustPressed(Key.ESCAPE) && running == false)) {
+			if (quit) { // || (input.isKeyJustPressed(Key.ESCAPE) && running == false)
 				return false;
 			}
 
 			checkButtonPressed();
 			running = model.update(dt, input);
-			input.nextFrame();
+
 			view.render(model);
-			if (running == false) {
-				input.nextFrame();
-				EndView.render(model);
-				if (input.isKeyJustPressed(Key.R)) {
-					return true;
-				}
+
+			if (!running && input.isKeyJustPressed(Key.R)) {
+				return true;
 			}
+
+			input.nextFrame();
 
 			sleepUntilNextFrame(now);
 		}

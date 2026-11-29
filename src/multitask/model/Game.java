@@ -15,7 +15,7 @@ import multitask.controller.Input;
  * </p>
  */
 public interface Game {
-
+	
   /**
    * Fait évoluer l'état du mini-jeu d'un pas de simulation.
    *

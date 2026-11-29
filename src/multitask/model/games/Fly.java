@@ -110,9 +110,15 @@ public final class Fly implements Game {
     moveShip(dt);
     spawnObstacles(dt, difficulty);
     moveObstacles(dt, difficulty);
-    return obstacles.stream().noneMatch(this::hits);
+    return isHit();
   }
-
+  
+  private boolean isHit() {
+  	if(obstacles.stream().noneMatch(this::hits)) {
+  		return true;
+  	}
+  	return false;
+  }
   /**
    * Modifie la vitesse verticale : le joueur accélère vers le haut si Espace
    * est maintenue et vers le bas sinon, sans dépasser la vitesse maximale.

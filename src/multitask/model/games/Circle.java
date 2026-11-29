@@ -150,7 +150,7 @@ public final class Circle implements Game {
    */
   private boolean checkBorder() {
     if (missiles.stream().anyMatch(m -> Math.pow(m.x/WIDTH, MISSILE_MOVE_POWER) >= 0.8 && Math.pow(m.x/WIDTH, MISSILE_MOVE_POWER) <= 0.83 && !AngleValide(m.angle()) )) {
-      return false;
+    	return false;
     }
     missiles.removeIf(m -> m.x >= WIDTH);
     return true;

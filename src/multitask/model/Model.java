@@ -2,8 +2,10 @@ package multitask.model;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 import multitask.controller.Input;
 import multitask.controller.Button;
@@ -22,16 +24,20 @@ public final class Model {
 
   /** Mini-jeux enregistrés, dans leur ordre d'ajout. */
   private final List<Slot> slots;
+  private final Set<Slot> failedSlots;
   /** Temps cumulé depuis le début du modèle, en secondes. */
   private double elapsedTime;
   
   private boolean pause;
+  private boolean isNoGameFailed;
   
   private List<Button> buttons;
 
   /** Crée un modèle vide dont le temps écoulé est nul. */
 	public Model(List<Button> buttons) {
 		slots = new ArrayList<>();
+		failedSlots = new HashSet<>();
+		isNoGameFailed = true;
 		pause = false;
 		this.buttons = new ArrayList<>();
 		elapsedTime = 0;
@@ -61,46 +67,56 @@ public final class Model {
   }
 
   /**
-   * Avance le temps de la partie et met à jour tous les mini-jeux qui sont
-   * actifs.
-   *
-   * <p>
-   * Avant de mettre à jour chaque jeu, cette méthode l'active dès que son instant
-   * d'activation est atteint. La difficulté transmise aux jeux vaut le temps
-   * écoulé divisé par 5. Dès qu'un mini-jeu renvoie {@code false}, la mise à jour
-   * s'arrête et la méthode signale la fin de la partie.
-   * </p>
-   *
-   * @param dt    durée à ajouter au temps de partie, en secondes
-   * @param input état courant des entrées clavier
-   * @return {@code true} si tous les mini-jeux actifs autorisent la poursuite de
-   *         la partie, {@code false} dès qu'un mini-jeu signale un échec
-   * @throws IllegalArgumentException si {@code dt} est négatif
-   * @throws NullPointerException     si {@code input} est {@code null}
-   */
-  public boolean update(double dt, Input input) {
-  		if (pause) {
-  			return true;
-  		}
-    if (dt < 0) {
-      throw new IllegalArgumentException("Time difference cannot be negative.");
-    }
-    Objects.requireNonNull(input);
+	 * Avance le temps de la partie et met à jour tous les mini-jeux qui sont
+	 * actifs.
+	 *
+	 * <p>
+	 * Avant de mettre à jour chaque jeu, cette méthode l'active dès que son instant
+	 * d'activation est atteint. La difficulté transmise aux jeux vaut le temps
+	 * écoulé divisé par 5. Dès qu'un mini-jeu renvoie {@code false}, la mise à jour
+	 * s'arrête et la méthode signale la fin de la partie.
+	 * </p>
+	 *
+	 * @param dt    durée à ajouter au temps de partie, en secondes
+	 * @param input état courant des entrées clavier
+	 * @return {@code true} si tous les mini-jeux actifs autorisent la poursuite de
+	 *         la partie, {@code false} dès qu'un mini-jeu signale un échec
+	 * @throws IllegalArgumentException si {@code dt} est négatif
+	 * @throws NullPointerException     si {@code input} est {@code null}
+	 */
+	public boolean update(double dt, Input input) {
+		if (pause || !isNoGameFailed) {
+			return isNoGameFailed;
+		}
+		if (dt < 0) {
+			throw new IllegalArgumentException("Time difference cannot be negative.");
+		}
+		Objects.requireNonNull(input);
 
-    elapsedTime += dt;
-    var difficulty = elapsedTime / 5;
+		elapsedTime += dt;
+		var difficulty = elapsedTime / 5;
 
-    for (var slot : slots) {
-      if (!slot.active() && elapsedTime >= slot.activationTime()) {
-        slot.start();
-      }
-      if (slot.active()) {
-        if (!slot.game().update(dt, input, difficulty)) {
-          return false;
-        }
-      }
-    }
-    return true;
+		for (var slot : slots) {
+			if (!slot.active() && elapsedTime >= slot.activationTime()) {
+				slot.start();
+			}
+			if (slot.active()) {
+				if (!slot.game().update(dt, input, difficulty)) {
+					failedSlots.add(slot);
+					isNoGameFailed = false;
+					return false;
+				}
+			}
+		}
+		return true;
+	}
+
+  public boolean isNoGameFailed() {
+  	return isNoGameFailed;
+  }
+  
+  public Set<Slot> failedSlots() {
+  	return failedSlots;
   }
   
 	public void togglePause() {

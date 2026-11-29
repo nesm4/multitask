@@ -86,8 +86,8 @@ public final class GeneralView implements View {
    * @param graphics surface graphique de l'image en cours
    * @param model    modèle contenant l'état à dessiner
    */
-  private void draw(Graphics2D graphics, Model model) {
-    graphics.setColor(BACKGROUND);
+  private void drawGames(Graphics2D graphics, Model model) {
+  	graphics.setColor(BACKGROUND);
     graphics.fillRect(0, 0, width, height);
     drawScore(graphics, model);
 
@@ -118,6 +118,17 @@ public final class GeneralView implements View {
 				drawSlot(graphics, slots.get(i), model, bounds);
 			}
 		}
+  }
+  
+  
+  private void draw(Graphics2D graphics, Model model) {
+  	drawGames(graphics, model);
+  	if(model.isPaused() || !model.isNoGameFailed()) {
+  		blurScreen(graphics);
+  	}
+  	if(!model.isNoGameFailed()) {
+  		drawLoseScreen(graphics, model);
+  	}
     drawButtons(graphics, model);
   }
   
@@ -137,6 +148,26 @@ public final class GeneralView implements View {
 			}
 		}
   }
+	
+	private void drawLoseScreen(Graphics2D graphics, Model model) {
+		graphics.setColor(Color.RED);
+    centerText(graphics, "Votre temps à été de " + model.time() + " s", new Rectangle(width/2, height/2 - 50, 0, 0), 40);
+    centerText(graphics, "Presser R pour rejouer.", new Rectangle(width/2, height/2, 0, 0), 40);
+	}
+
+	private void blurScreen(Graphics2D graphics) {
+		graphics.setColor(new Color(0, 0, 0, 120));
+		graphics.fillRect(0, 0, width, height);
+	}
+	
+	private static void centerText(Graphics2D graphics, String text, Rectangle bounds, int size) {
+  	graphics.setFont(new Font("Dialog", Font.PLAIN, size));
+    var fm = graphics.getFontMetrics();
+    var x = bounds.x + (bounds.width - fm.stringWidth(text)) / 2;
+    var y = bounds.y + bounds.height / 2;
+    graphics.drawString(text, x, y);
+  }
+	
   /**
    * Dessine le temps entier écoulé depuis le début de la partie dans la zone
    * supérieure.
@@ -162,6 +193,8 @@ public final class GeneralView implements View {
    * @param bounds   rectangle de la cellule à dessiner
    */
   private void drawSlot(Graphics2D graphics, Slot slot, Model model, Rectangle bounds) {
+  	
+  	
     graphics.setColor(viewers.view(slot.game()).BackgroundColor());
     graphics.fillRoundRect(bounds.x, bounds.y, bounds.width, bounds.height, 12, 12);
     
@@ -181,6 +214,13 @@ public final class GeneralView implements View {
 
     var inner = new Rectangle(bounds.x + 10, bounds.y + 26, bounds.width - 20, bounds.height - 52);
     viewers.view(slot.game()).render(graphics, inner);
+    
+    if(model.failedSlots().contains(slot)) {
+    	graphics.setStroke(new BasicStroke(10));
+    	graphics.setColor(Color.RED);
+    	graphics.drawLine(bounds.x + 10, bounds.y + 10, bounds.x + bounds.width - 10, bounds.y + bounds.height - 10);
+    	graphics.drawLine(bounds.x + bounds.width - 10, bounds.y + 10, bounds.x + 10, bounds.y + bounds.height - 10);
+    }
   }
   
 }

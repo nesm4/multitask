@@ -140,7 +140,10 @@ public final class Balance implements Game {
    * @return {@code true} si la bille n'est plus sur la planche
    */
   private boolean isOffTrack() {
-    return Math.abs(position) > TRACK_HALF_LENGTH;
+  	if(Math.abs(position) > TRACK_HALF_LENGTH){
+  		return true;
+  	}
+    return false;
   }
 
   /**
