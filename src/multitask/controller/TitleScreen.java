@@ -84,8 +84,8 @@ public class TitleScreen {
 	 */
 	public void run() {
 		
-		buttons.add(new Button("Jouer", Color.GREEN, Outils.CenterRect(width/2, height/2 - 200, 400, 300), _ -> RunGame()));
-		buttons.add(new Button("Quitter", Color.RED, Outils.CenterRect(width/2, height/2 + 200, 400, 300), _ -> Play = false));
+		buttons.add(new Button("Jouer", Color.GREEN, Outils.CenterRect(width/2, height/2 - 200, 400, 300), _ -> RunGame(), false));
+		buttons.add(new Button("Quitter", Color.RED, Outils.CenterRect(width/2, height/2 + 200, 400, 300), _ -> Play = false, false));
 		var view = new ViewTitle(context, buttons);
 		var lastTime = System.nanoTime();
 
@@ -142,13 +142,13 @@ public class TitleScreen {
 		}
 	}
 	private Controller CreateController() {
-		var model = new Model();
+		var model = new Model(null);
 		var viewers = new Viewers();
-		addGame(model, viewers, new Balance(), 0, BalanceView::new);
-		addGame(model, viewers, new Avoid(), 10, AvoidView::new);
-		addGame(model, viewers, new Circle(), 20, CircleView::new);
-		addGame(model, viewers, new Touch(), 30, TouchView::new);
-		addGame(model, viewers, new Fly(), 30, FlyView::new);
+		addGame(model, viewers, new Balance(), 14, BalanceView::new);
+		addGame(model, viewers, new Avoid(), 5, AvoidView::new);
+		addGame(model, viewers, new Circle(), 10, CircleView::new);
+		addGame(model, viewers, new Touch(), 12, TouchView::new);
+		addGame(model, viewers, new Fly(), 0, FlyView::new);
 
 		var view = new GeneralView(context, viewers);
 		return new Controller(model, view, context);

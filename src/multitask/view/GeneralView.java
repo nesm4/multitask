@@ -2,6 +2,7 @@ package multitask.view;
 
 import com.github.forax.zen.ApplicationContext;
 
+import multitask.controller.Button;
 import multitask.controller.Outils;
 import multitask.model.Model;
 import multitask.model.Slot;
@@ -11,7 +12,9 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
+import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -28,11 +31,11 @@ public final class GeneralView implements View {
   public static final Color TEXT_COLOR = Color.GRAY;
   
   /** Hauteur réservée à la zone supérieure de l'interface, en pixels. */
-  private static final int HUD_HEIGHT = 50;
+  private static final int HUD_HEIGHT = 20;
   /** Espacement utilisé entre les zones dessinées, en pixels. */
   private static final int PADDING = 10;
   /** Marge autour de la grille et de la zone d'informations, en pixels. */
-  private static final int MARGIN = 70;
+  private static final int MARGIN = 20;
 
   /**
    * Contexte graphique qui fournit la taille d'écran et réalise le rendu des
@@ -45,7 +48,7 @@ public final class GeneralView implements View {
   private final int width;
   /** Hauteur de l'écran relevée à la construction, en pixels. */
   private final int height;
-
+  
   /**
    * Crée la vue et mémorise les dimensions de l'écran courant.
    *
@@ -95,20 +98,45 @@ public final class GeneralView implements View {
       var rows = (int) Math.ceil((double) n / cols);
       var areaWidth = width - 2 * MARGIN - PADDING;
       var areaHeight = height - HUD_HEIGHT - 2 * MARGIN - PADDING;
-      var cellWidth = areaWidth / cols;
-      var cellHeight = areaHeight / rows;
+      var lastrow = n / cols;
+      var ColsInRow = cols;
+      
+			for (var i = 0; i < n; i++) {
+				var col = i % cols;
+				var row = i / cols;
+				
+				if (row == lastrow) {
+					ColsInRow = n % cols;
+				}
 
-      for (var i = 0; i < n; i++) {
-        var col = i % cols;
-        var row = i / cols;
-        var x = PADDING + MARGIN + col * cellWidth;
-        var y = HUD_HEIGHT + MARGIN + row * cellHeight;
-        var bounds = new Rectangle(x, y, cellWidth - PADDING, cellHeight - PADDING);
-        drawSlot(graphics, slots.get(i), model, bounds);
-      }
-    }
+				var cellWidth = areaWidth / ColsInRow;
+				var cellHeight = areaHeight / rows;
+				
+				var x = PADDING + MARGIN + col * cellWidth;
+				var y = HUD_HEIGHT + MARGIN + row * cellHeight;
+				var bounds = new Rectangle(x, y, cellWidth - PADDING, cellHeight - PADDING);
+				drawSlot(graphics, slots.get(i), model, bounds);
+			}
+		}
+    drawButtons(graphics, model);
   }
+  
+	private void drawButtons(Graphics2D graphics, Model model) {
+		for (var button : model.buttons()) {
+			if (model.isPaused() || !button.hidden()) {
+				graphics.setColor(button.color());
+				graphics.fillRoundRect(button.rect().x, button.rect().y, button.rect().width, button.rect().height, 100, 100);
 
+				graphics.setColor(new Color(0, 0, 0));
+				graphics.setStroke(new BasicStroke(3));
+				graphics.drawRoundRect(button.rect().x, button.rect().y, button.rect().width, button.rect().height, 100, 100);
+
+				var milieuButtonX = button.rect().x + button.rect().width / 2;
+				var milieuButtonY = button.rect().y + button.rect().height / 2;
+				Outils.centerText(graphics, button.title(), milieuButtonX, milieuButtonY, 20);
+			}
+		}
+  }
   /**
    * Dessine le temps entier écoulé depuis le début de la partie dans la zone
    * supérieure.
@@ -136,7 +164,7 @@ public final class GeneralView implements View {
   private void drawSlot(Graphics2D graphics, Slot slot, Model model, Rectangle bounds) {
     graphics.setColor(viewers.view(slot.game()).BackgroundColor());
     graphics.fillRoundRect(bounds.x, bounds.y, bounds.width, bounds.height, 12, 12);
-
+    
     if (!slot.active()) {
       var remaining = Math.max(0, slot.activationTime() - model.time());
       graphics.setColor(Color.GRAY);

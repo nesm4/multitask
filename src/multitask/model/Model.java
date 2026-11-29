@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Objects;
 
 import multitask.controller.Input;
+import multitask.controller.Button;
 
 /**
  * Modèle central de la partie : conserve les mini-jeux, les active à leur
@@ -23,13 +24,19 @@ public final class Model {
   private final List<Slot> slots;
   /** Temps cumulé depuis le début du modèle, en secondes. */
   private double elapsedTime;
+  
+  private boolean pause;
+  
+  private List<Button> buttons;
 
   /** Crée un modèle vide dont le temps écoulé est nul. */
-  public Model() {
-    slots = new ArrayList<>();
-    elapsedTime = 0;
-    super();
-  }
+	public Model(List<Button> buttons) {
+		slots = new ArrayList<>();
+		pause = false;
+		this.buttons = new ArrayList<>();
+		elapsedTime = 0;
+		super();
+	}
 
   /**
    * Ajoute un mini-jeu et son instant d'activation au modèle.
@@ -46,6 +53,11 @@ public final class Model {
       throw new IllegalArgumentException("Activation time cannot be negative.");
     }
     slots.add(new Slot(game, activationTime));
+  }
+  
+  public void addButton(Button button) {
+    Objects.requireNonNull(button);
+    buttons.add(button);
   }
 
   /**
@@ -67,6 +79,9 @@ public final class Model {
    * @throws NullPointerException     si {@code input} est {@code null}
    */
   public boolean update(double dt, Input input) {
+  		if (pause) {
+  			return true;
+  		}
     if (dt < 0) {
       throw new IllegalArgumentException("Time difference cannot be negative.");
     }
@@ -87,18 +102,30 @@ public final class Model {
     }
     return true;
   }
-
-  /**
-   * Retourne la liste des emplacements de mini-jeux dans l'ordre de leur
-   * enregistrement.
-   *
-   * <p>
-   * La liste retournée ne peut pas être modifiée par l'appelant, mais elle
-   * reflète les modifications ultérieures de la liste interne du modèle.
-   * </p>
-   *
-   * @return vue non modifiable de la liste des emplacements
-   */
+  
+	public void togglePause() {
+		pause = !pause;
+	}
+	
+	public boolean isPaused() {
+		return pause;
+	}
+	
+	public List<Button> buttons() {
+		return buttons;
+	}
+	
+	/**
+	 * Retourne la liste des emplacements de mini-jeux dans l'ordre de leur
+	 * enregistrement.
+	 *
+	 * <p>
+	 * La liste retournée ne peut pas être modifiée par l'appelant, mais elle
+	 * reflète les modifications ultérieures de la liste interne du modèle.
+	 * </p>
+	 *
+	 * @return vue non modifiable de la liste des emplacements
+	 */
   public List<Slot> slots() {
     return Collections.unmodifiableList(slots);
   }

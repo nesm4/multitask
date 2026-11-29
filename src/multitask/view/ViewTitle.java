@@ -37,13 +37,13 @@ public class ViewTitle implements View {
 	   * @throws NullPointerException si {@code context} ou {@code viewers} est
 	   *                              {@code null}
 	   */
-	  public ViewTitle(ApplicationContext context, List<Button> buttons) {
-	  	this.buttons = buttons;
-	    this.context = Objects.requireNonNull(context);
-	    var screen = context.getScreenInfo();
-	    width = screen.width();
-	    height = screen.height();
-	  }
+	public ViewTitle(ApplicationContext context, List<Button> buttons) {
+		this.buttons = buttons;
+		this.context = Objects.requireNonNull(context);
+		var screen = context.getScreenInfo();
+		width = screen.width();
+		height = screen.height();
+	}
 
 	/**
 	 * Demande au contexte graphique de dessiner une image représentant l'état
