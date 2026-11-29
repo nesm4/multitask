@@ -71,8 +71,9 @@ public final class Input {
   	PointerDown = false;
   }
   
-  public void UpdateLocation(Location PointerLocation) {
-  	PointerXY = PointerLocation;
+  public void updateLocation(Location PointerLocation) {
+	  Objects.requireNonNull(PointerLocation);
+	  PointerXY = PointerLocation;
   }
   
   public Location PointerLocation() {

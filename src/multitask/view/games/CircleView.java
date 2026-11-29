@@ -18,9 +18,9 @@ public final class CircleView implements GameView {
   /** État du mini-jeu d'esquive lu pour produire le dessin. */
   private final Circle circler;
   
-  private final Color BACKGROUND_COLOR = new Color(250, 241, 184);
-  private final Color CIRCLE_COLOR = new Color(131, 120, 1);
-  private final Color MISSILES_COLOR = new Color(0, 0, 0);
+  private static final Color BACKGROUND_COLOR = new Color(250, 241, 184);
+  private static final Color CIRCLE_COLOR = new Color(131, 120, 1);
+  private static final Color MISSILES_COLOR = new Color(0, 0, 0);
   
   /**
    * Crée une vue associée au mini-jeu fourni.

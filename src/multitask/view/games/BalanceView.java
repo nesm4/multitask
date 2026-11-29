@@ -16,9 +16,9 @@ public final class BalanceView implements GameView {
   /** État de jeu lu pour produire le dessin. */
   private final Balance balance;
   
-  private final Color BACKGROUND_COLOR = new Color(254, 188, 188);
-  private final Color BALL_COLOR = new Color(174, 2, 2);
-  private final Color PLANK_COLOR = new Color(0, 0, 0);
+  private static final Color BACKGROUND_COLOR = new Color(254, 188, 188);
+  private static final Color BALL_COLOR = new Color(174, 2, 2);
+  private static final Color PLANK_COLOR = new Color(0, 0, 0);
   
   /**
    * Crée une vue associée au mini-jeu fourni.

@@ -19,10 +19,10 @@ public final class TouchView implements GameView {
   /** État du mini-jeu d'esquive lu pour produire le dessin. */
   private final Touch toucher;
   
-  private final Color BACKGROUND_COLOR = new Color(195, 238, 185);
-  private final Color PLAYER_COLOR = new Color(51, 128, 32);
-  private final Color ZONES_COLOR = new Color(0, 0, 0);
-  private final Color TEXT_COLOR = new Color(154, 188, 146);
+  private static final Color BACKGROUND_COLOR = new Color(195, 238, 185);
+  private static final Color PLAYER_COLOR = new Color(51, 128, 32);
+  private static final Color ZONES_COLOR = new Color(0, 0, 0);
+  private static final Color TEXT_COLOR = new Color(154, 188, 146);
   
   
   /**

@@ -22,19 +22,19 @@ import multitask.controller.Button;
  */
 public final class Model {
 
-  /** Mini-jeux enregistrés, dans leur ordre d'ajout. */
-  private final List<Slot> slots;
-  private final Set<Slot> failedSlots;
-  /** Temps cumulé depuis le début du modèle, en secondes. */
-  private double elapsedTime;
-  
-  private boolean launched;
-  private boolean pause;
-  private boolean isNoGameFailed;
-  
-  private List<Button> buttons;
+	/** Mini-jeux enregistrés, dans leur ordre d'ajout. */
+	private final List<Slot> slots;
+	private final Set<Slot> failedSlots;
+	/** Temps cumulé depuis le début du modèle, en secondes. */
+	private double elapsedTime;
 
-  /** Crée un modèle vide dont le temps écoulé est nul. */
+	private boolean launched;
+	private boolean pause;
+	private boolean isNoGameFailed;
+
+	private final List<Button> buttons;
+
+	/** Crée un modèle vide dont le temps écoulé est nul. */
 	public Model(List<Button> buttons) {
 		slots = new ArrayList<>();
 		failedSlots = new HashSet<>();
@@ -46,47 +46,48 @@ public final class Model {
 		super();
 	}
 
-  /**
-   * Ajoute un mini-jeu et son instant d'activation au modèle.
-   *
-   * @param game           mini-jeu à enregistrer
-   * @param activationTime instant d'activation depuis le début de la partie, en
-   *                       secondes
-   * @throws NullPointerException     si {@code game} est {@code null}
-   * @throws IllegalArgumentException si {@code activationTime} est négatif
-   */
-  public void addGame(Game game, int activationTime) {
-    Objects.requireNonNull(game);
-    if (activationTime < 0) {
-      throw new IllegalArgumentException("Activation time cannot be negative.");
-    }
-    slots.add(new Slot(game, activationTime));
-  }
-  
-  public void addButton(Button button) {
-    Objects.requireNonNull(button);
-    buttons.add(button);
-  }
-  
-  public void replaceButtons(List<Button> buttons) {
-  	this.buttons.clear();
-  	this.buttons.addAll(buttons);
-  }
-  
-  public void addAllButtons(List<Button> buttons) {
-  	this.buttons.clear();
-  	this.buttons.addAll(buttons);
-  }
-  
-  public void launch() {
-  	launched = true;
-  }
-  
-  public boolean isLaunched() {
-  	return launched;
-  }
-  
-  /**
+	/**
+	 * Ajoute un mini-jeu et son instant d'activation au modèle.
+	 *
+	 * @param game           mini-jeu à enregistrer
+	 * @param activationTime instant d'activation depuis le début de la partie, en
+	 *                       secondes
+	 * @throws NullPointerException     si {@code game} est {@code null}
+	 * @throws IllegalArgumentException si {@code activationTime} est négatif
+	 */
+	public void addGame(Game game, int activationTime) {
+		Objects.requireNonNull(game);
+		if (activationTime < 0) {
+			throw new IllegalArgumentException("Activation time cannot be negative.");
+		}
+		slots.add(new Slot(game, activationTime));
+	}
+
+	public void addButton(Button button) {
+		Objects.requireNonNull(button);
+		buttons.add(button);
+	}
+
+	public void replaceButtons(List<Button> buttons) {
+		Objects.requireNonNull(buttons);
+		this.buttons.clear();
+		this.buttons.addAll(buttons);
+	}
+
+	public void addAllButtons(List<Button> buttons) {
+		Objects.requireNonNull(buttons);
+		this.buttons.addAll(buttons);
+	}
+
+	public void launch() {
+		launched = true;
+	}
+
+	public boolean isLaunched() {
+		return launched;
+	}
+
+	/**
 	 * Avance le temps de la partie et met à jour tous les mini-jeux qui sont
 	 * actifs.
 	 *
@@ -105,7 +106,8 @@ public final class Model {
 	 * @throws NullPointerException     si {@code input} est {@code null}
 	 */
 	public boolean update(double dt, Input input) {
-		if(!launched) {
+		Objects.requireNonNull(input);
+		if (!launched) {
 			return true;
 		}
 		if (pause || !isNoGameFailed) {
@@ -114,7 +116,6 @@ public final class Model {
 		if (dt < 0) {
 			throw new IllegalArgumentException("Time difference cannot be negative.");
 		}
-		Objects.requireNonNull(input);
 
 		elapsedTime += dt;
 		var difficulty = elapsedTime / 5;
@@ -134,26 +135,26 @@ public final class Model {
 		return true;
 	}
 
-  public boolean isNoGameFailed() {
-  	return isNoGameFailed;
-  }
-  
-  public Set<Slot> failedSlots() {
-  	return failedSlots;
-  }
-  
+	public boolean isNoGameFailed() {
+		return isNoGameFailed;
+	}
+
+	public Set<Slot> failedSlots() {
+		return failedSlots;
+	}
+
 	public void togglePause() {
 		pause = !pause;
 	}
-	
+
 	public boolean isPaused() {
 		return pause;
 	}
-	
+
 	public List<Button> buttons() {
 		return buttons;
 	}
-	
+
 	/**
 	 * Retourne la liste des emplacements de mini-jeux dans l'ordre de leur
 	 * enregistrement.
@@ -165,16 +166,16 @@ public final class Model {
 	 *
 	 * @return vue non modifiable de la liste des emplacements
 	 */
-  public List<Slot> slots() {
-    return Collections.unmodifiableList(slots);
-  }
+	public List<Slot> slots() {
+		return Collections.unmodifiableList(slots);
+	}
 
-  /**
-   * Retourne le temps de partie écoulé, tronqué à la seconde entière inférieure.
-   *
-   * @return nombre de secondes entières écoulées depuis le début de la partie
-   */
-  public int time() {
-    return (int) elapsedTime;
-  }
+	/**
+	 * Retourne le temps de partie écoulé, tronqué à la seconde entière inférieure.
+	 *
+	 * @return nombre de secondes entières écoulées depuis le début de la partie
+	 */
+	public int time() {
+		return (int) elapsedTime;
+	}
 }

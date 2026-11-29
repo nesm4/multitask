@@ -18,10 +18,10 @@ public final class AvoidView implements GameView {
   /** État du mini-jeu d'esquive lu pour produire le dessin. */
   private final Avoid avoider;
   
-  private final Color BACKGROUND_COLOR = new Color(208, 213, 254);
-  private final Color CURRENT_ROW_COLOR = new Color(4, 63, 159);
-  private final Color ROW_COLOR = new Color(20, 20, 20);
-  private final Color MISSILES_COLOR = new Color(0, 0, 0);
+  private static final Color BACKGROUND_COLOR = new Color(208, 213, 254);
+  private static final Color CURRENT_ROW_COLOR = new Color(4, 63, 159);
+  private static final Color ROW_COLOR = new Color(20, 20, 20);
+  private static final Color MISSILES_COLOR = new Color(0, 0, 0);
   /**
    * Crée une vue associée au mini-jeu fourni.
    *
