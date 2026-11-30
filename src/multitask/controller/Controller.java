@@ -75,6 +75,11 @@ public final class Controller {
 	private final int width;
 	/** Hauteur de la fenetre **/
 	private final int height;
+	
+	private void togglePause() {
+		model.togglePause();
+		changeButtonsList(model.isPaused() ? 2 : 1);
+	}
 
 	/**
 	 * Crée un contrôleur associé au modèle, à la vue et au contexte graphique
@@ -120,7 +125,7 @@ public final class Controller {
 			lastTime = now;
 			pollInput();
 			if (launched && input.isKeyJustPressed(Key.ESCAPE)) {
-				model.togglePause();
+				togglePause();
 				if (model.isPaused()) {
 					changeButtonsList(2); // PausedButtons
 				} else {
@@ -155,7 +160,7 @@ public final class Controller {
 				new Button("Quitter", Color.RED, Outils.CenterRect(width / 2, height / 2 + 200, 400, 300), _ -> quit = true));
 		InGameButtons.add(new Button("QUIT", Color.GRAY, Outils.CenterRect(25, 25, 40, 40), _ -> quit = true));
 		PauseButtons.add(new Button("Reprendre", Color.GREEN, Outils.CenterRect(width / 2, height / 2 - 200, 400, 300),
-				_ -> model.togglePause()));
+				_ -> togglePause()));
 		PauseButtons.add(
 				new Button("Quitter", Color.RED, Outils.CenterRect(width / 2, height / 2 + 200, 400, 300), _ -> quit = true));
 		buttonsLists.add(TitleScreenButtons);
@@ -224,11 +229,11 @@ public final class Controller {
 	private void restartGame() {
 		this.model = new Model(null);
 		var viewers = new Viewers();
-		addGame(model, viewers, new Balance(), 14, BalanceView::new);
+		addGame(model, viewers, new Balance(), 0, BalanceView::new);
 		addGame(model, viewers, new Avoid(), 5, AvoidView::new);
 		addGame(model, viewers, new Circle(), 10, CircleView::new);
-		addGame(model, viewers, new Touch(), 12, TouchView::new);
-		addGame(model, viewers, new Fly(), 0, FlyView::new);
+		addGame(model, viewers, new Touch(), 15, TouchView::new);
+		addGame(model, viewers, new Fly(), 20, FlyView::new);
 
 		this.view = new GeneralView(context, viewers);
 
