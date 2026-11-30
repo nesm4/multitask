@@ -140,7 +140,13 @@ public final class Controller {
 			sleepUntilNextFrame(now);
 		}
 	}
-
+	
+	/**
+	 * Initialise les listes de boutons: <br>
+	 * 0 : TitleScreenButtons<br>
+	 * 1 : InGameButtons<br>
+	 * 2 : PauseButtons
+	 */
 	private void initButtonsLists() {
 		List<Button> TitleScreenButtons = new ArrayList<>();
 		List<Button> InGameButtons = new ArrayList<>();
